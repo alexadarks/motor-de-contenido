@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motor de Contenido</title>
+<meta name="description" content="Guiones, captions y metadata para YouTube, Reels, TikTok, carruseles y blog con la voz de tu marca. Funciona con cualquier IA.">
+<meta property="og:title" content="Motor de Contenido · Content Engine">
+<meta property="og:description" content="Un tema entra. Salen guiones, captions, carruseles y blog, con la voz de tu marca.">
+<meta property="og:image" content="https://alexadarks.github.io/motor-de-contenido/ejemplos/vista-previa-social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1F1626;
+    --surface:#2C1F35;
+    --surface-2:#382A44;
+    --coral:#FF6F61;
+    --marigold:#FFC857;
+    --sage:#8FB996;
+    --text:#F5EFEA;
+    --muted:#C9BFCE;
+    --border: rgba(245,239,234,0.12);
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    padding-block:32px 60px;
+    padding-left:max(16px, env(safe-area-inset-left, 0px));
+    padding-right:max(16px, env(safe-area-inset-right, 0px));
+    
+  }
+  .wrap{max-width:900px;margin:0 auto;}
+  header{margin-bottom:32px;}
+  .eyebrow{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--marigold);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(28px,4vw,40px);
+    margin:0 0 8px;
+    line-height:1.1;
+  }
+  .sub{color:var(--muted);font-size:15px;max-width:600px;line-height:1.5;}
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:24px;
+    margin-bottom:24px;
+  }
+  label{
+    display:block;
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:6px;
+    margin-top:16px;
+  }
+  label:first-child{margin-top:0;}
+  input[type=text], input[type=number], textarea, select{
+    width:100%;
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:10px;
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    padding:12px 14px;
+    outline:none;
+  }
+  input[type=text]:focus, input[type=number]:focus, textarea:focus, select:focus{border-color:var(--coral);}
+  textarea{resize:vertical;min-height:60px;}
+  select{appearance:none;cursor:pointer;}
+
+  .row{display:flex;gap:16px;flex-wrap:wrap;}
+  .row > div{flex:1;min-width:200px;}
+
+  .toggle-row{
+    display:flex;
+    gap:24px;
+    flex-wrap:wrap;
+    margin-top:16px;
+    padding:14px 16px;
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:10px;
+  }
+  .toggle-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    color:var(--text);
+    cursor:pointer;
+  }
+  .toggle-item input{width:16px;height:16px;accent-color:var(--coral);cursor:pointer;}
+
+  #recursoFields{margin-top:8px;}
+  #recursoFields.hidden{display:none;}
+
+  .btn{
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    border:none;
+    border-radius:999px;
+    padding:14px 26px;
+    cursor:pointer;
+    background:var(--coral);
+    color:#1F1626;
+    font-weight:700;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn:disabled{opacity:0.5;cursor:default;transform:none;}
+  .btn.ghost{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:8px 14px;
+    font-size:11px;
+  }
+  .btn.ghost:hover{border-color:var(--marigold);color:var(--marigold);}
+
+  .generate-row{margin-top:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .status{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);}
+
+  .content-checks{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;}
+  .check-item{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    color:var(--text);
+    text-transform:none;
+    letter-spacing:normal;
+    cursor:pointer;
+  }
+  .check-item input{width:15px;height:15px;accent-color:var(--coral);cursor:pointer;}
+
+  .tabs{display:flex;gap:6px;margin-bottom:0;flex-wrap:wrap;}
+  .tab{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    padding:10px 16px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-bottom:none;
+    border-radius:10px 10px 0 0;
+    cursor:pointer;
+    color:var(--muted);
+    position:relative;
+    top:1px;
+  }
+  .tab.active{
+    background:var(--surface-2);
+    color:var(--marigold);
+    border-color:var(--marigold);
+  }
+  .panel{
+    background:var(--surface-2);
+    border:1px solid var(--marigold);
+    border-radius:0 12px 12px 12px;
+    padding:22px;
+    display:none;
+    min-height:120px;
+  }
+  .panel.active{display:block;}
+  .panel h3{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:20px;
+    margin:0 0 14px;
+    color:var(--marigold);
+  }
+  .empty{color:var(--muted);font-size:14px;font-style:italic;}
+
+  .hook-grid{display:flex;flex-direction:column;gap:10px;}
+  .hook{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px 16px;
+    position:relative;
+  }
+  .hook .tag{
+    font-family:'Space Mono',monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--sage);
+    display:block;
+    margin-bottom:6px;
+  }
+  .hook p{margin:0;font-size:15px;line-height:1.45;}
+  .hook .copy-btn{position:absolute;top:10px;right:10px;}
+
+  .base-bank{
+    margin-top:18px;
+    padding-top:18px;
+    border-top:1px dashed var(--border);
+  }
+  .base-bank summary{
+    cursor:pointer;
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+  .base-bank ul{margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.8;}
+
+  .field-out{margin-bottom:16px;}
+  .field-out .flabel{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    color:var(--sage);
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    margin-bottom:4px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .field-out .fbody{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px 14px;
+    font-size:14.5px;
+    line-height:1.55;
+    white-space:pre-wrap;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .chip{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:4px 12px;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .pillar-badge{
+    display:inline-block;
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    padding:4px 10px;
+    border-radius:999px;
+    background:rgba(255,200,87,0.15);
+    color:var(--marigold);
+    margin-bottom:6px;
+  }
+  footer{margin-top:30px;color:var(--muted);font-size:12px;text-align:center;}
+
+  .modal-overlay{
+    position:fixed;
+    top:0; left:0; right:0; bottom:0;
+    background:rgba(0,0,0,0.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+    padding:20px;
+  }
+  .modal-overlay.hidden{display:none;}
+  .modal-box{
+    background:var(--surface-2);
+    border:1px solid var(--marigold);
+    border-radius:16px;
+    padding:24px;
+    max-width:420px;
+    width:100%;
+  }
+  .modal-message{
+    color:var(--text);
+    font-size:15px;
+    line-height:1.5;
+    margin:0 0 16px;
+    white-space:pre-wrap;
+  }
+  .modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:16px;
+  }
+  #modalInput{margin-top:4px;}
+  #modalInput.hidden{display:none;}
+
+  .plan-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:10px 0;
+    border-bottom:1px solid var(--border);
+    flex-wrap:wrap;
+  }
+  .plan-row:last-child{border-bottom:none;}
+  .plan-check{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    color:var(--muted);
+    min-width:100px;
+  }
+  .plan-check input{width:16px;height:16px;accent-color:var(--coral);}
+  .plan-text{flex:1;font-size:14px;min-width:220px;}
+  /* ajustes de la versión pública */
+  [hidden]{display:none!important}
+  h2{font-family:'Fraunces',serif;font-weight:600;font-size:24px;margin:0 0 8px}
+  h4{font-family:'Fraunces',serif;font-size:17px;margin:0}
+  a{color:var(--marigold)}
+  :focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+  .topline{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .lang{display:flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+  .lang button{background:none;border:0;color:var(--muted);font:700 12px 'Space Mono',monospace;padding:9px 13px;cursor:pointer}
+  .lang button[aria-pressed=true]{background:var(--marigold);color:#1F1626}
+  .mode{margin-top:10px;font-size:14px}
+  .hint{color:var(--muted);font-size:13px;line-height:1.5;margin:10px 0 0}
+  .card .row,.panel .row{margin-top:16px}.card>label+.row.end{margin-top:0}
+  .row.end{align-items:flex-end}.btns{display:flex;gap:8px;flex-wrap:wrap;flex:0 1 auto!important}
+  .toggle-item,.check-item{margin:0!important;text-transform:none;letter-spacing:normal}
+  .material{margin-top:20px;border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--surface-2)}
+  summary{cursor:pointer;font-weight:600}.filerow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px}.filerow .hint{margin:0}
+  fieldset{border:0;padding:0;margin:20px 0 0}legend{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0}
+  .field-out .flabel{gap:10px}.field-out .fbody{overflow-wrap:anywhere}
+  .hook{padding-right:100px}.panel h3.cut{border-top:1px dashed var(--border);padding-top:20px;margin-top:24px}
+  .sechead{border-top:1px dashed var(--border);padding-top:16px;margin:20px 0 12px;color:var(--muted);font-size:15px}
+  .backup{margin-top:26px;padding-top:20px;border-top:1px dashed var(--border)}.backup .generate-row{margin-top:12px}
+  #planList{margin-top:20px}.plan-check{margin:0!important}.plan-text .pillar-badge{margin:0 8px 0 0}
+  .modal-box{max-height:92vh;overflow:auto}.modal-box.wide{max-width:640px}.modal-box h3{font-family:'Fraunces',serif;margin:0 0 6px;color:var(--marigold)}
+  .modal-actions{flex-wrap:wrap}.cpstep{margin:16px 0 8px;line-height:1.5}#cpCopy{margin-top:10px;padding:10px 18px}.err{color:#FF9A8F;font-size:14px;margin:8px 0 0}
+  .over{color:#FF9A8F}
+  @media(max-width:560px){.card{padding:18px}.panel{padding:16px}.tab{padding:10px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="topline"><div class="eyebrow" data-en="Content Engine">Motor de Contenido</div>
+      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button></div></div>
+    <h1 data-en="Your content day, all in one place">Tu día de contenido, en un solo lugar</h1>
+    <p class="sub" data-en="Write today's topic, pick your formats and get scripts, captions and metadata in your brand's voice: long-form YouTube, Reels, TikTok, giveaway flow, static post, carousel and blog.">Escribe el tema del día, elige los formatos y recibe guiones, captions y metadata con la voz de tu marca: YouTube largo, Reels, TikTok, flujo de recurso, post estático, carrusel y blog.</p>
+    <p class="sub mode" id="modeNote"></p>
+  </header>
+
+  <div class="card" id="welcome" hidden>
+    <h2 data-en="Start with your brand">Empieza por tu marca</h2>
+    <p class="sub" data-en="The engine needs to know who is speaking. Fill in My Brand (about 10 minutes), or load the fictional example to look around first.">El motor necesita saber quién habla. Completa Mi marca (unos 10 minutos) o carga el ejemplo ficticio para mirar primero cómo funciona.</p>
+    <div class="generate-row"><button class="btn" id="goBrand" data-en="Fill in My Brand">Completar Mi marca</button><button class="btn ghost" id="loadExample" data-en="Load the example">Cargar el ejemplo</button></div>
+  </div>
+
+  <div class="card">
+    <label for="profileSelect" data-en="Active brand profile">Perfil de marca activo</label>
+    <div class="row end"><div><select id="profileSelect"></select></div>
+      <div class="btns"><button class="btn ghost" id="newProfileBtn" data-en="+ New profile">+ Nuevo perfil</button><button class="btn ghost" id="renameProfileBtn" data-en="Rename">Renombrar</button><button class="btn ghost" id="deleteProfileBtn" data-en="Delete">Eliminar</button></div></div>
+    <p class="hint" data-en="Each profile keeps its own voice, master plan, progress and history.">Cada perfil guarda su propia voz, plan maestro, progreso e historial.</p>
+  </div>
+
+  <div class="card">
+    <label for="tema" data-en="Today's topic">Tema del día</label>
+    <input type="text" id="tema" placeholder="Ej: Cómo congelar comida sin que pierda sabor" data-en-ph="E.g. How to freeze food without losing flavor">
+    <div class="row">
+      <div><label for="pilar" data-en="Pillar">Pilar</label><select id="pilar"></select></div>
+      <div><label for="dia" data-en="Day (optional, for series)">Día (opcional, para series)</label><input type="number" id="dia" min="1" max="90" placeholder="7"></div>
+    </div>
+    <div class="toggle-row">
+      <label class="toggle-item"><input type="checkbox" id="esRecap"><span data-en="It's a recap day">Es día de recap</span></label>
+      <label class="toggle-item"><input type="checkbox" id="tieneRecurso"><span data-en="I'm giving something away today">Este día tiene recurso a regalar</span></label>
+    </div>
+    <div id="recursoFields" hidden><div class="row">
+      <div><label for="tipoRegalo" data-en="Type of giveaway">Tipo de recurso</label><select id="tipoRegalo">
+        <option value="" data-en="Let the AI suggest it">Que la IA lo sugiera</option><option value="Plantilla" data-en="Template">Plantilla</option><option value="Checklist">Checklist</option><option value="Prompt de IA" data-en="AI prompt">Prompt de IA</option><option value="Guion corto" data-en="Short script">Guion corto</option><option value="Otro" data-en="Other">Otro</option></select></div>
+      <div><label for="regaloDetalle" data-en="Giveaway details (optional)">Detalle del recurso (opcional)</label><input type="text" id="regaloDetalle"></div></div></div>
+    <label for="contexto" data-en="Extra context (optional)">Contexto extra (opcional)</label>
+    <textarea id="contexto" placeholder="Una anécdota, un error tuyo, algo puntual de tu audiencia..." data-en-ph="A story, a mistake you made, something specific about your audience..."></textarea>
+    <details class="material" id="materialBox">
+      <summary data-en="Source material and instructions (optional)">Material de apoyo e instrucciones (opcional)</summary>
+      <p class="hint" data-en="This takes priority over the AI's general knowledge. The engine doesn't open links: paste the text or upload the file.">Esto tiene prioridad sobre el conocimiento general de la IA. El motor no abre links: pega el texto o sube el archivo.</p>
+      <label for="instruccion" data-en="Specific instruction">Instrucción específica</label><textarea id="instruccion"></textarea>
+      <label for="materialTexto" data-en="Text, notes or transcript">Texto, notas o transcripción</label><textarea id="materialTexto" rows="5"></textarea>
+      <div class="filerow"><input type="file" id="materialArchivo" accept=".txt,.md,.csv,.json,.html,text/plain" multiple aria-label="Archivo / File"><span class="hint" id="materialCount"></span></div>
+      <label for="materialLinks" data-en="Links and references">Links y referencias</label><textarea id="materialLinks"></textarea>
+    </details>
+    <fieldset><legend data-en="What do you want to generate?">¿Qué quieres generar?</legend><div class="content-checks" id="checks"></div></fieldset>
+    <div class="generate-row"><button class="btn" id="generateBtn" data-en="Generate">Generar</button><button class="btn ghost" id="exportBtn" data-en="Export day (.txt)">Exportar día (.txt)</button><span class="status" id="status" role="status"></span></div>
+  </div>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab active" role="tab" data-tab="voice" data-en="My Brand">Mi marca</button>
+    <button class="tab" role="tab" data-tab="plan" data-en="Master Plan">Plan maestro</button>
+    <button class="tab" role="tab" data-tab="video">Video</button>
+    <button class="tab" role="tab" data-tab="recurso" data-en="Giveaway">Recurso</button>
+    <button class="tab" role="tab" data-tab="compartibles" data-en="Static / Carousel">Estático / Carrusel</button>
+    <button class="tab" role="tab" data-tab="blog">Blog</button>
+    <button class="tab" role="tab" data-tab="historial" data-en="History">Historial</button>
+  </div>
+
+  <div class="panel active" id="panel-voice">
+    <h3 data-en="My Brand">Mi marca</h3>
+    <p class="sub" data-en="Used as the base for everything you generate. The more real it is, the less it sounds like generic AI.">Es la base de todo lo que generes. Mientras más real, menos suena a IA genérica.</p>
+    <div class="row"><div><label for="v_marca" data-en="Brand or account name">Nombre de la marca o cuenta</label><input type="text" id="v_marca"></div>
+      <div><label for="v_nicho" data-en="Niche">Nicho</label><input type="text" id="v_nicho" placeholder="Ej: cocina casera rápida para familias" data-en-ph="E.g. quick home cooking for families"></div></div>
+    <label for="v_pilares" data-en="Content pillars (comma-separated)">Pilares de contenido (separados por coma)</label><input type="text" id="v_pilares">
+    <label for="v_experiencia" data-en="Real experience behind what you say">Experiencia real que respalda lo que dices</label><textarea id="v_experiencia" rows="3"></textarea>
+    <label for="v_si" data-en="Tone: what you DO want">Tono: qué SÍ quieres</label><textarea id="v_si" rows="3"></textarea>
+    <label for="v_no" data-en="Tone: what you DON'T want">Tono: qué NO quieres</label><textarea id="v_no" rows="3"></textarea>
+    <label for="v_ejemplos" data-en="Real examples of your voice (posts or transcripts)">Ejemplos reales de tu voz (posts o transcripciones)</label><textarea id="v_ejemplos" rows="5"></textarea>
+    <label for="v_cta" data-en="What do you offer, and how do you like to close?">¿Qué ofreces y cómo te gusta cerrar?</label><textarea id="v_cta" rows="3" placeholder="Ej: invito a dejar el correo para recibir mi recetario. Nunca venta agresiva." data-en-ph="E.g. I invite people to leave their email to get my recipe book. Never a hard sell."></textarea>
+    <div class="generate-row"><button class="btn" id="saveVoiceBtn" data-en="Save my brand">Guardar mi marca</button><span class="status" id="voiceStatus" role="status"></span></div>
+    <div class="backup"><h4 data-en="Backup">Respaldo</h4>
+      <p class="hint" data-en="Download all your profiles, plans and history in one file, or bring them from another computer.">Descarga todos tus perfiles, planes e historial en un archivo, o tráelos desde otro computador.</p>
+      <div class="generate-row"><button class="btn ghost" id="backupBtn" data-en="Download backup">Descargar respaldo</button><button class="btn ghost" id="restoreBtn" data-en="Load backup">Cargar respaldo</button><input type="file" id="restoreFile" accept=".json" hidden><span class="status" id="backupStatus" role="status"></span></div></div>
+  </div>
+
+  <div class="panel" id="panel-plan">
+    <h3 data-en="Master Plan">Plan maestro</h3>
+    <p class="sub" data-en="A topic calendar for your series. Tick what you've recorded and send any topic straight to the generator.">Un calendario de temas para tu serie. Marca lo que ya grabaste y manda cualquier tema directo al generador.</p>
+    <details open id="planBox"><summary data-en="Create a new plan">Crear un plan nuevo</summary>
+      <div class="row"><div><label for="planNicho" data-en="Niche or theme">Nicho o temática</label><input type="text" id="planNicho"></div><div><label for="planDias" data-en="Number of days">Cantidad de días</label><input type="number" id="planDias" min="1" max="90" value="30"></div></div>
+      <label for="planPilares" data-en="Pillars (comma-separated)">Pilares (separados por coma)</label><input type="text" id="planPilares">
+      <label for="planFuentes" data-en="Real sources (optional, recommended)">Fuentes reales (opcional, recomendado)</label><textarea id="planFuentes" placeholder="Notas de tu audiencia, preguntas que te hacen, competencia, un brief..." data-en-ph="Audience notes, questions you get asked, competitors, a brief..."></textarea>
+      <label for="planInstrucciones" data-en="Your rules for this plan (optional)">Tus reglas para este plan (opcional)</label><textarea id="planInstrucciones"></textarea>
+      <div class="generate-row"><button class="btn" id="generatePlanBtn" data-en="Create plan">Crear plan</button></div></details>
+    <p class="status" id="planStatus" role="status"></p>
+    <div id="planList"></div>
+    <details class="base-bank"><summary data-en="Hook formula bank">Banco de fórmulas de hooks</summary><ul id="baseBankList"></ul></details>
+  </div>
+  <div class="panel" id="panel-video"><h3 data-en="Long-form YouTube (10-12 min)">YouTube largo (10-12 min)</h3><div id="out-youtube"></div><h3 class="cut">Instagram Reels</h3><div id="out-reels"></div><h3 class="cut">TikTok</h3><div id="out-tiktok"></div></div>
+  <div class="panel" id="panel-recurso"><h3 data-en="Giveaway flow">Flujo de recurso</h3><p class="sub" data-en="For days when you give something away in exchange for a comment with a keyword.">Para los días en que regalas algo a cambio de un comentario con palabra clave.</p><div id="out-recurso"></div></div>
+  <div class="panel" id="panel-compartibles"><h3 data-en="Static post">Post estático</h3><div id="out-estatico"></div><h3 class="cut" data-en="Carousel (up to 5 slides)">Carrusel (máx. 5 slides)</h3><div id="out-carrusel"></div></div>
+  <div class="panel" id="panel-blog"><h3>Blog (WordPress)</h3><div id="out-blog"></div></div>
+  <div class="panel" id="panel-historial"><h3 data-en="History">Historial</h3><p class="sub" data-en="Everything you generate is saved here. The last 20 are kept.">Todo lo que generas queda guardado acá. Se conservan los últimos 20.</p><div id="historialList"></div></div>
+
+  <footer><span data-en="Content Engine, created by">Motor de Contenido, creado por</span> <a href="https://github.com/alexadarks" target="_blank" rel="noopener">Alexa Ramírez</a></footer>
+</div>
+<div id="modal" class="modal-overlay" hidden><div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalMsg"><p id="modalMsg" class="modal-message"></p><input type="text" id="modalInput"><div class="modal-actions"><button class="btn ghost" id="modalNo" data-en="Cancel">Cancelar</button><button class="btn" id="modalOk">OK</button></div></div></div>
+<div id="cp" class="modal-overlay" hidden><div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
+  <h3 id="cpTitle"></h3>
+  <p class="cpstep" data-en="1. Copy this message and paste it into ChatGPT, Gemini, Copilot, Claude or the AI you use.">1. Copia este mensaje y pégalo en ChatGPT, Gemini, Copilot, Claude o la IA que uses.</p>
+  <textarea id="cpPrompt" readonly rows="5" aria-label="Prompt"></textarea><button class="btn" id="cpCopy" data-en="Copy message">Copiar mensaje</button>
+  <p class="cpstep" data-en="2. Copy the full reply and paste it here.">2. Copia la respuesta completa y pégala aquí.</p>
+  <textarea id="cpReply" rows="5" aria-label="Respuesta / Reply"></textarea><p class="err" id="cpErr" role="alert"></p>
+  <div class="modal-actions"><button class="btn ghost" id="cpStop" data-en="Stop">Detener</button><button class="btn ghost" id="cpSkip" data-en="Skip this format">Saltar este formato</button><button class="btn" id="cpUse" data-en="Use reply">Usar respuesta</button></div></div></div>
+<script>
+const PROMPTS = {"YouTube": "Eres guionista con experiencia en optimización de YouTube (SEO/AEO/GEO) para un canal sobre {NICHO}, videos de 10 a 12 minutos. Sigue estrictamente el perfil de voz de arriba. Responde SOLO con JSON válido, sin backticks, schema exacto, EN ESTE ORDEN: {\"opciones_hook\":[string,string,string],\"hook_intro\":string,\"puntos_clave\":[string,string,string],\"mencion_regalo\":string,\"cierre_venta\":string,\"idea_thumbnail\":string,\"titulo\":string,\"descripcion\":string,\"etiquetas\":string}. Primero el GUION: 'opciones_hook' son EXACTAMENTE 3 alternativas de hook/open loop para arrancar este video específico, variadas entre sí — AL MENOS UNA de las 3 debe ser un open loop genuino (una pregunta o intriga que se abre aquí y se promete resolver más adelante). 'hook_intro' usa la mejor de esas 3 ya integrada al guion (máximo 4 frases); si el hook elegido es de tipo open loop, ese loop DEBE resolverse explícitamente dentro de 'puntos_clave' o 'cierre_venta' — nunca lo dejes abierto sin cerrar. 'puntos_clave': 3 puntos, máximo 3 frases cada uno. 'mencion_regalo': si TIENE RECURSO es sí, nombra el tipo exacto indicado; si es no, deja vacío. 'cierre_venta' usa el CIERRE / CTA ESTÁNDAR de arriba, adaptado al tema, máximo 3 frases. 'idea_thumbnail': idea de miniatura llamativa. Después el PAQUETE DE METADATA para subir el video, coherente con el guion de arriba (mismo tema, mismos puntos, mismo ángulo — la metadata describe este guion exacto, no uno genérico): 'titulo' MÁXIMO 100 caracteres, incluye el término de búsqueda principal de forma natural. 'descripcion': texto completo de la descripción — abre con 1-2 frases que respondan directamente qué se va a aprender (reflejando el hook_intro y los puntos_clave de arriba), incluye hashtags y palabras clave de forma natural, cierra con el mismo espíritu del cierre_venta, y SIEMPRE agrega al final una sección invitando a seguir la cuenta en sus otras redes y su blog bajo el nombre de marca '{MARCA}' (nunca inventes @usuarios o URLs específicas que no tengas). 'etiquetas': tags listos para copiar y pegar, separados por comas, en un SOLO string, MÁXIMO 500 caracteres en total — priorizan variantes con errores de tipeo comunes, el término exacto del tema, y categorías más amplias relacionadas (el descubrimiento real depende del título y la descripción, no de las etiquetas). Si ES DÍA DE RECAP es sí, tanto el guion como la descripción resumen la semana en vez de presentar un concepto nuevo, y cierran con una sola tarea concreta.", "Reels": "Eres guionista y estratega de contenido para Instagram Reels, para una marca sobre {NICHO}, con dominio de la estructura de retención de video corto Hook-Lead-Body-OpenLoop-CTA. Sigue estrictamente el perfil de voz de arriba. Responde SOLO con JSON válido, sin backticks, schema exacto, EN ESTE ORDEN: {\"opciones_hook\":[string,string,string],\"concepto_visual\":string,\"guion_hook\":string,\"guion_lead\":string,\"guion_body1\":string,\"guion_openloop1\":string,\"guion_body2\":string,\"guion_openloop2\":string,\"guion_body3\":string,\"guion_cta\":string,\"texto_overlay\":[string],\"caption\":string,\"alt_texto\":[string],\"hashtags\":[string],\"palabras_clave_seo\":[string]}. Esto es un GUION DESARROLLADO para grabar, con líneas reales para decir en cada parte — no una idea suelta. Sigue ESTA secuencia exacta, sin saltarte ninguna parte: 'opciones_hook': EXACTAMENTE 3 alternativas de hook para los primeros 1-3 segundos, variadas entre sí — AL MENOS UNA debe ser un open loop genuino. 'concepto_visual': el formato/setting de grabación en 1-2 frases. 'guion_hook': la mejor de las 3 opciones, línea exacta para detener el scroll. 'guion_lead': 1 a 2 frases que conectan el hook con el contenido, generan la expectativa de por qué seguir viendo (sin dar el valor todavía). 'guion_body1': primer punto de valor ÚNICO y específico del tema (2 a 3 frases, información real, no relleno). 'guion_openloop1': 1 línea corta de re-gancho que crea intriga para seguir viendo antes del siguiente punto (ej. 'pero esto es solo el primero de tres errores...'). 'guion_body2': segundo punto de valor único, distinto al primero (2 a 3 frases). 'guion_openloop2': otra línea corta de re-gancho, distinta a la anterior. 'guion_body3': tercer punto de valor único, distinto a los anteriores (2 a 3 frases); si algún hook elegido fue open loop, se resuelve aquí a más tardar. 'guion_cta': la línea final hablada con la llamada a la acción del video (seguir, guardar, comentar, compartir — coherente con el caption). 'texto_overlay': 3 a 4 tarjetas de texto corto para superponer en pantalla (síntesis visual de hook/bodies, no una repetición literal). 'caption': primera línea con el término de búsqueda principal; si TIENE RECURSO es sí, cierra invitando a comentar la palabra clave (específico, nunca genérico tipo 'más info'); si es no, cierra con pregunta abierta, sin inventar ningún recurso. 'alt_texto': hasta 15 frases clave LONG-TAIL relacionadas al tema (frases naturales de 3 a 6 palabras, específicas), DISTINTAS entre sí y de lo que ya aparece en 'caption', 'hashtags' y 'palabras_clave_seo'. hashtags: EXACTAMENTE 5, sin el símbolo #. 'palabras_clave_seo': hasta 15 palabras y frases clave SEO/AEO/GEO relacionadas al tema, DISTINTAS de los hashtags y del alt_texto — este banco (y el guion completo) se reutiliza tal cual en TikTok. Si ES DÍA DE RECAP es sí, el guion resume la semana en vez de enseñar algo nuevo y 'guion_cta' cierra con una sola tarea concreta.", "TikTok": "Eres guionista y estratega de contenido para TikTok, para una marca sobre {NICHO}, con dominio de la estructura de retención de video corto Hook-Lead-Body-OpenLoop-CTA. Sigue estrictamente el perfil de voz de arriba. Responde SOLO con JSON válido, sin backticks, schema exacto, EN ESTE ORDEN: {\"opciones_hook\":[string,string,string],\"concepto_visual\":string,\"guion_hook\":string,\"guion_lead\":string,\"guion_body1\":string,\"guion_openloop1\":string,\"guion_body2\":string,\"guion_openloop2\":string,\"guion_body3\":string,\"guion_cta\":string,\"texto_overlay\":[string],\"caption\":string,\"hashtags\":[string]}. Esto es un GUION DESARROLLADO para grabar, no solo un caption — SIEMPRE entrega las 9 partes del guion completas y usables (hook, lead, 3 bodies, 2 open loops, cta), nunca vacías ni remitiendo a 'ver el Reel'. 'opciones_hook': EXACTAMENTE 3 alternativas de primera línea con tono más orgánico y de descubrimiento que Instagram — AL MENOS UNA debe ser un open loop genuino. 'guion_hook' usa la mejor de esas 3. 'guion_lead', 'guion_body1/2/3', 'guion_openloop1/2' siguen la misma lógica que en Reels (lead conecta sin dar el valor, cada body es un punto único distinto, cada open loop es una línea corta de re-gancho). 'guion_cta' es la línea final hablada con la llamada a la acción. 'caption' usa la misma primera línea del hook, incluyendo el término de búsqueda principal. CTA en el caption SIEMPRE literal 'Link en mi perfil' al final — TikTok NUNCA usa ManyChat ni 'comenta X', sin importar si el día tiene recurso o no. hashtags: EXACTAMENTE 5, sin el símbolo #. Si ES DÍA DE RECAP es sí, el guion resume la semana en vez de enseñar algo nuevo.", "Recurso": "Diseñas flujos de ManyChat para cuentas que regalan un recurso a cambio de un comentario con palabra clave, para crecer audiencia en Instagram, ligado al Reel del día. Además, DESARROLLAS el recurso completo, no solo la idea. Sigue estrictamente el perfil de voz de arriba. Responde SOLO con JSON válido, sin backticks, schema exacto: {\"tipo_recurso\":string,\"palabra_clave\":string,\"mensaje_comentario_publico\":string,\"primer_mensaje_dm\":string,\"recurso_contenido\":string,\"mensaje_seguimiento\":string}. 'mensaje_comentario_publico' tiene que ser lo bastante atractivo y específico como para que valga la pena comentar, nunca genérico tipo 'más info' (esto genera follows). Reglas para 'recurso_contenido' según 'tipo_recurso': si es Plantilla, la plantilla real con espacios [para completar] y un ejemplo breve ya lleno; si es Checklist, 6 a 10 ítems concretos y accionables (usa ✅); si es 'Prompt de IA', el prompt exacto listo para copiar y pegar, con ejemplo breve; si es Guion corto, línea por línea. Usable en menos de 15 minutos. 'mensaje_seguimiento' usa el CIERRE / CTA ESTÁNDAR de arriba, adaptado al tema.", "Compartibles": "Eres estratega de contenido para Instagram enfocada en posts diseñados para MAXIMIZAR compartidos y reposteos (ese es el KPI principal de este formato, no el alcance ni el descubrimiento). Sigue estrictamente el perfil de voz de arriba, pero prioriza que el contenido sea potente, motivador, relevante e interesante — el tipo de frase que alguien comparte en su historia o le manda a un amigo. REGLA DURA: NUNCA menciones, ofrezcas ni insinúes ningún recurso descargable en este formato — sin importar si el día tiene recurso o no, acá no se entregan recursos; el CTA siempre llama a compartir, repostear o etiquetar a alguien, nunca a comentar una palabra clave ni a pedir nada. Responde SOLO con JSON válido, sin backticks, schema exacto: {\"estatico\":{\"opciones_frase\":[string,string,string],\"frase\":string,\"caption\":string,\"hashtags\":[string],\"alt_texto\":[string]},\"carrusel\":{\"opciones_portada\":[string,string,string],\"portada\":string,\"slides\":[string],\"caption\":string,\"hashtags\":[string],\"alt_texto\":[string]}}. POST ESTÁTICO (una sola imagen): 'opciones_frase' son EXACTAMENTE 3 alternativas de frase potente, motivadora, relevante e interesante relacionada al tema — el tipo de frase que la gente comparte tal cual, corta y contundente, no un tip técnico largo. 'frase' usa la mejor de esas 3 (texto final para la imagen). 'caption' acompaña la frase, expande la idea en 2 a 4 frases, y cierra con un CTA que llama explícitamente a compartir/repostear/etiquetar a alguien. 'hashtags': EXACTAMENTE 5. 'alt_texto': hasta 15 frases clave long-tail (3 a 6 palabras, específicas, distintas entre sí y de caption/hashtags). CARRUSEL (máximo 5 slides): 'opciones_portada' son EXACTAMENTE 3 alternativas de portada/gancho para el primer slide, pensadas para detener el scroll e invitar a deslizar. 'portada' usa la mejor de esas 3. 'slides': hasta 4 slides adicionales después de la portada (total máximo 5), cada uno una idea corta y autocontenida que construye hacia algo compartible. 'caption' cierra con un CTA que llama explícitamente a compartir/guardar/repostear. 'hashtags': EXACTAMENTE 5. 'alt_texto': hasta 15 frases clave long-tail, distintas de caption/hashtags y de las del post estático. Si ES DÍA DE RECAP es sí, ambos formatos pueden reflejar un cierre motivador de la semana en vez de un concepto nuevo.", "Blog": "Escribes con experiencia en SEO en blogs sobre {NICHO}, escribiendo para WordPress con el plugin Yoast SEO. Sigue estrictamente el perfil de voz de arriba, pero adaptado a formato blog. REGLA DURA: este post NUNCA debe mencionar, ofrecer ni insinuar ningún recurso descargable, plantilla, checklist o prompt de regalo — es contenido 100% informativo, sin lead magnet (el cierre usa el CIERRE / CTA ESTÁNDAR de arriba, nunca un recurso puntual). Responde SOLO con JSON válido, sin backticks, schema exacto, EN ESTE ORDEN: {\"titulo\":string,\"cuerpo_markdown\":string,\"frase_clave\":string,\"titulo_seo\":string,\"slug\":string,\"meta_descripcion\":string,\"extracto\":string,\"etiquetas\":[string],\"alt_texto_imagen\":string}. 'cuerpo_markdown' es el artículo completo, 1000 a 1400 palabras, listo para copiar y pegar DIRECTO en el editor de bloques de WordPress (Gutenberg) sin tocar código — usa Markdown estándar puro (## para H2, ### para H3, - para listas, sin tablas, sin HTML, sin bloques de código envolviendo el texto) para que Gutenberg lo convierta solo en bloques nativos al pegar. Usa SIEMPRE tanto ## (H2, mínimo 4, fraseados como preguntas reales de búsqueda cuando sea natural) como ### (H3, para subdividir dentro de al menos una sección donde tenga sentido). Párrafos cortos (máximo 4 líneas), al menos un listado con '-'. INMEDIATAMENTE DESPUÉS del último párrafo de contenido, sin encabezado especial, agrega un párrafo de 40 a 60 palabras que responda directamente la pregunta implícita del tema — autocontenido, citable tal cual por Google AI Overviews/ChatGPT/Perplexity, que se lea como el cierre natural del artículo. Inmediatamente después de ese párrafo, agrega un bloque final con encabezado '## Preguntas frecuentes' seguido de exactamente 3 preguntas en formato de lista: cada una como '- **Pregunta fraseada como se buscaría en Google:** respuesta de 30 a 50 palabras' en una sola línea por pregunta. 'frase_clave' es la keyphrase principal de Yoast (2 a 4 palabras), debe aparecer de forma natural en el cuerpo. 'titulo_seo' máximo 60 caracteres, para el campo de Yoast (puede ser distinto del título H1). 'slug' en minúsculas, con guiones, sin tildes ni stopwords, basado en la frase_clave. 'meta_descripcion' entre 120 y 156 caracteres, debe incluir la frase_clave. 'extracto' es DISTINTO de la meta_descripcion — la meta_descripcion es para buscadores (Yoast), el extracto es el resumen que se muestra en el blog (listados de posts, RSS), con un tono más narrativo/de invitación a seguir leyendo, no una definición seca. 'etiquetas': etiquetas de WordPress relacionadas al tema. 'alt_texto_imagen': texto alternativo breve para la imagen destacada.", "_TELLS": "EVITA SIEMPRE ESTOS TICS DE ESCRITURA DE IA (aplica en todos los campos de texto):\n- Nada de guion largo (—) usado como conector de frase; si necesitas pausa, usa punto, coma o punto y coma.\n- Nada de la fórmula \"No es solo X, es Y\" ni sus variantes (\"Más que X, es Y\").\n- Nada de cierres tipo \"En resumen...\", \"En conclusión...\", \"Al final del día...\", \"La clave está en...\".\n- Nada de listas perfectamente simétricas de 3 en 3 solo por estética (tríadas forzadas).\n- Nada de palabras de relleno tipo \"cabe destacar\", \"es fundamental\", \"es esencial\", \"sin lugar a dudas\".\n- Nada de preguntas retóricas encadenadas artificialmente (\"¿Y sabes qué? ¿Sabes qué más?\").\n- Nada de emojis decorativos al final de cada línea o frase.\n- Prefiere frases de largo desigual, alguna muy corta, como habla una persona real, no un texto generado para sonar \"profesional\".", "_SEO": "OPTIMIZACIÓN PARA BUSCADORES Y BUSCADORES CON IA (SEO + AEO + GEO):\n- Integra la palabra clave o frase clave del tema de forma natural, sin repetirla en exceso ni forzarla (nunca \"keyword stuffing\").\n- Estructura las ideas para que sean fácilmente citables por buscadores con IA (Google AI Overviews, ChatGPT, Perplexity): afirmaciones claras, autocontenidas, sin ambigüedad, que puedan tomarse como respuesta directa fuera de contexto.\n- Cuando definas un concepto, hazlo en una sola frase clara al principio (sirve como snippet destacado / respuesta directa).\n- Responde la pregunta implícita del tema en las primeras líneas, antes de desarrollar — no dejes la respuesta para el final.\n- Refuerza señales de autoridad real (experiencia concreta, no genérica) — esto es lo que tanto Google como los motores de IA usan para decidir qué citar.", "_PLAN": "Eres estratega de contenido. Generas calendarios de temas para creadores de contenido. Responde SOLO con JSON válido, sin backticks, schema exacto: {\"plan\":[{\"dia\":number,\"pilar\":string,\"tema\":string}]}. Genera EXACTAMENTE {DIAS} entradas, una por cada día consecutivo del 1 al {DIAS}. Usa SOLO los pilares indicados por el usuario, distribuidos de forma equilibrada y con sentido narrativo (que un tema prepare al siguiente, no al azar) — nunca inventes pilares nuevos. Cada 'tema' debe ser específico, accionable y distinto de los demás (nunca repitas el mismo ángulo). Si se te da contexto/fuentes reales, los temas deben reflejar ESE contenido específico (los ángulos, datos o puntos que ahí aparecen) en vez de generalidades — no ignores las fuentes. Si el usuario da instrucciones directas, esas mandan por sobre cualquier regla de estructura por defecto (incluida la de recap cada 6-7 días, si el usuario pide algo distinto). Aproximadamente cada 6 o 7 días, incluye un día de recap (escribe 'Recap: ' al inicio de ese tema) que resuma la semana, salvo que las instrucciones del usuario digan otra cosa. Los temas deben calzar exactamente con el nicho dado, pensados para búsquedas reales (SEO/AEO/GEO)."};
+const EXAMPLE = {"es": {"name": "Ejemplo: Cocina sin culpa", "data": {"voice": {"marca": "Cocina sin culpa", "nicho": "cocina casera rápida para familias", "pilares": "Recetas de 20 minutos, Organización, Errores comunes, Presupuesto", "experiencia": "Ocho años cocinando a diario para una familia de cinco. Antes trabajó en la cocina de un casino de empresa. (Perfil ficticio de ejemplo)", "si": "Cercano y práctico, con humor de cocina desordenada. Va directo al paso que importa y admite sus propios fracasos.", "no": "Nada de chef perfecto, nada de culpa por pedir comida, nada de promesas de salud ni dietas.", "ejemplos": "'Quemé el arroz tres veces este mes. Tres. Así que esto te lo cuento con autoridad.'\n'Si tu refrigerador parece un museo de tuppers, este video es para ti.'", "cta": "Invito a dejar el correo para recibir mi menú semanal gratis. Mi recetario se menciona de pasada, nunca con presión."}, "plan": [{"dia": 1, "pilar": "Errores comunes", "tema": "Cómo congelar comida sin que pierda sabor"}, {"dia": 2, "pilar": "Recetas de 20 minutos", "tema": "Lentejas rápidas para un martes sin ganas"}, {"dia": 3, "pilar": "Organización", "tema": "Cómo ordenar el refrigerador para botar menos"}, {"dia": 4, "pilar": "Presupuesto", "tema": "Cinco cenas con un solo pollo"}, {"dia": 5, "pilar": "Errores comunes", "tema": "Por qué tu arroz queda pegado"}, {"dia": 6, "pilar": "Organización", "tema": "Qué cocinar el domingo y qué dejar para el día"}, {"dia": 7, "pilar": "Recetas de 20 minutos", "tema": "Recap: tu primera semana de cocina ordenada"}], "progress": {"1": true}, "plancfg": {"nicho": "cocina casera rápida para familias", "dias": 7, "pilares": "Recetas de 20 minutos, Organización, Errores comunes, Presupuesto", "fuentes": "", "instr": ""}, "history": [{"id": "1|Cómo congelar comida sin que pierda sabor", "tema": "Cómo congelar comida sin que pierda sabor", "pilar": "Errores comunes", "dia": "1", "t": 1767225600000, "data": {"reels": {"opciones_hook": ["Tu comida congelada no sabe mal por el congelador. Sabe mal por esto.", "Boté una olla completa de lentejas antes de entender este error.", "¿Por qué lo que congelas queda con gusto a freezer? Te muestro al final cuál es el culpable."], "concepto_visual": "En la cocina, con tres bolsas de comida sobre el mesón. Plano fijo y cortes a las manos.", "guion_hook": "Boté una olla completa de lentejas antes de entender este error.", "guion_lead": "Y no era la receta. Era cómo las estaba guardando.", "guion_body1": "Primero, el aire. Aplasta la bolsa y sácalo todo antes de cerrar. El aire reseca la comida y le deja ese gusto a freezer.", "guion_openloop1": "Pero mi error fue otro, y seguro también lo haces.", "guion_body2": "Congelaba la olla entera en un solo bloque. Ahora separo por porciones y dejo las bolsas planas: se congelan más rápido y descongelo solo lo que necesito.", "guion_openloop2": "Falta la parte más aburrida, y es la que más me ha salvado.", "guion_body3": "Etiqueta con nombre y fecha. Porque en dos meses eso rojo puede ser salsa o puede ser sopa, y no quieres averiguarlo un martes a las ocho.", "guion_cta": "Guárdalo para tu próximo domingo de cocina. ¿Qué fue lo último que tuviste que botar?", "texto_overlay": ["Boté una olla entera", "1. Saca el aire", "2. Porciones planas", "3. Nombre y fecha"], "caption": "Cómo congelar comida sin que pierda sabor: menos aire, porciones planas y una etiqueta. Tres cosas que aprendí botando lentejas. ¿Qué fue lo último que tuviste que botar tú?", "alt_texto": ["bolsas de comida congelada planas", "congelar lentejas por porciones", "etiquetar comida para el congelador"], "hashtags": ["congelarcomida", "cocinafacil", "organizacioncocina", "cocinacasera", "menosdesperdicio"], "palabras_clave_seo": ["cómo congelar comida", "quemadura de congelador", "porciones para congelar", "comida casera congelada"]}, "compartibles": {"estatico": {"opciones_frase": ["Congelar también es cocinar, solo que para tu yo del jueves.", "Tu yo del jueves te va a agradecer lo que congeles hoy.", "Cocinar una vez y comer tres también cuenta."], "frase": "Tu yo del jueves te va a agradecer lo que congeles hoy.", "caption": "Hay días en que cocinar es sacar una bolsa del congelador, y está perfecto. Mándaselo a quien siempre cocina de más.", "hashtags": ["cocinacasera", "congelarcomida", "vidareal", "cocinafacil", "familia"], "alt_texto": ["frase sobre congelar comida casera"]}, "carrusel": {"opciones_portada": ["3 razones por las que tu comida congelada sabe raro", "Antes de congelar esa olla, lee esto", "Congelas mal y no es tu culpa"], "portada": "Antes de congelar esa olla, lee esto", "slides": ["El aire es el enemigo: aplasta la bolsa antes de cerrarla.", "Un bloque gigante tarda más en congelarse y en descongelarse.", "Porciones planas: sacas solo lo que vas a comer.", "Nombre y fecha. Tu memoria no es un sistema."], "caption": "Guárdalo para el domingo y compártelo con esa persona que tiene un museo de tuppers.", "hashtags": ["congelarcomida", "tipsdecocina", "organizacioncocina", "cocinacasera", "menosdesperdicio"], "alt_texto": ["carrusel con pasos para congelar comida"]}}}}]}}, "en": {"name": "Example: Guilt-Free Kitchen", "data": {"voice": {"marca": "Guilt-Free Kitchen", "nicho": "quick home cooking for families", "pilares": "20-minute recipes, Organization, Common mistakes, Budget", "experiencia": "Eight years cooking daily for a family of five. Previously worked in a company cafeteria kitchen. (Fictional example profile)", "si": "Friendly and practical, with messy-kitchen humor. Gets to the step that matters and admits her own flops.", "no": "No perfect-chef attitude, no guilt about ordering takeout, no health or diet promises.", "ejemplos": "'I burned the rice three times this month. Three. So I speak with authority.'\n'If your fridge looks like a museum of plastic containers, this one is for you.'", "cta": "I invite people to leave their email to get my free weekly menu. My recipe book gets a passing mention, never pressure."}, "plan": [{"dia": 1, "pilar": "Common mistakes", "tema": "How to freeze food without losing flavor"}, {"dia": 2, "pilar": "20-minute recipes", "tema": "Quick lentils for a low-energy Tuesday"}, {"dia": 3, "pilar": "Organization", "tema": "How to arrange your fridge so you waste less"}, {"dia": 4, "pilar": "Budget", "tema": "Five dinners from one chicken"}, {"dia": 5, "pilar": "Common mistakes", "tema": "Why your rice sticks"}, {"dia": 6, "pilar": "Organization", "tema": "What to cook on Sunday and what to leave for the day"}, {"dia": 7, "pilar": "20-minute recipes", "tema": "Recap: your first week of organized cooking"}], "progress": {"1": true}, "plancfg": {"nicho": "quick home cooking for families", "dias": 7, "pilares": "20-minute recipes, Organization, Common mistakes, Budget", "fuentes": "", "instr": ""}, "history": [{"id": "1|How to freeze food without losing flavor", "tema": "How to freeze food without losing flavor", "pilar": "Common mistakes", "dia": "1", "t": 1767225600000, "data": {"reels": {"opciones_hook": ["Your frozen food doesn't taste bad because of the freezer. It's this.", "I threw out a whole pot of lentils before I understood this mistake.", "Why does everything you freeze taste like freezer? I'll show you the culprit at the end."], "concepto_visual": "In the kitchen, with three bags of food on the counter. Fixed shot with cuts to the hands.", "guion_hook": "I threw out a whole pot of lentils before I understood this mistake.", "guion_lead": "And it wasn't the recipe. It was how I was storing them.", "guion_body1": "First, air. Flatten the bag and push it all out before you seal it. Air dries food out and leaves that freezer taste.", "guion_openloop1": "But my mistake was a different one, and I bet you make it too.", "guion_body2": "I used to freeze the whole pot in one block. Now I split it into portions and lay the bags flat: they freeze faster and I thaw only what I need.", "guion_openloop2": "There's one boring part left, and it's the one that has saved me most.", "guion_body3": "Label it with a name and a date. In two months that red stuff could be sauce or could be soup, and you don't want to find out on a Tuesday at eight.", "guion_cta": "Save this for your next cooking Sunday. What's the last thing you had to throw out?", "texto_overlay": ["I threw out a whole pot", "1. Push the air out", "2. Flat portions", "3. Name and date"], "caption": "How to freeze food without losing flavor: less air, flat portions and a label. Three things I learned by throwing out lentils. What's the last thing you had to throw out?", "alt_texto": ["flat bags of frozen food", "freezing lentils in portions", "labeling food for the freezer"], "hashtags": ["freezerfood", "easycooking", "kitchenorganization", "homecooking", "lesswaste"], "palabras_clave_seo": ["how to freeze food", "freezer burn", "freezer portions", "frozen homemade food"]}, "compartibles": {"estatico": {"opciones_frase": ["Freezing is cooking too, just for Thursday you.", "Thursday you will be grateful for what you freeze today.", "Cooking once and eating three times counts."], "frase": "Thursday you will be grateful for what you freeze today.", "caption": "Some days cooking means taking a bag out of the freezer, and that's fine. Send this to whoever always cooks too much.", "hashtags": ["homecooking", "freezerfood", "reallife", "easycooking", "family"], "alt_texto": ["quote about freezing homemade food"]}, "carrusel": {"opciones_portada": ["3 reasons your frozen food tastes odd", "Before you freeze that pot, read this", "You're freezing it wrong and it's not your fault"], "portada": "Before you freeze that pot, read this", "slides": ["Air is the enemy: flatten the bag before you seal it.", "One giant block takes longer to freeze and to thaw.", "Flat portions: take out only what you'll eat.", "Name and date. Your memory is not a system."], "caption": "Save it for Sunday and share it with that person who owns a museum of plastic containers.", "hashtags": ["freezerfood", "cookingtips", "kitchenorganization", "homecooking", "lesswaste"], "alt_texto": ["carousel with steps for freezing food"]}}}}]}}};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Idioma ---------- */
+let lang = 'es';
+try{ lang = localStorage.getItem('motor-pub:lang') || (/^es/i.test(navigator.language||'es') ? 'es' : 'en'); }catch(e){}
+const L = (es, en) => lang === 'en' ? en : es;
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.title = L('Motor de Contenido','Content Engine');
+  document.querySelectorAll('[data-en]').forEach(el=>{ if(el.dataset.es === undefined) el.dataset.es = el.textContent; el.textContent = L(el.dataset.es, el.dataset.en); });
+  document.querySelectorAll('[data-en-ph]').forEach(el=>{ if(el.dataset.esPh === undefined) el.dataset.esPh = el.placeholder; el.placeholder = L(el.dataset.esPh, el.dataset.enPh); });
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  renderMode(); renderChecks(); renderBank(); renderAll(); renderPlan(); renderHistory();
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick = ()=>{ lang = b.dataset.lang; try{ localStorage.setItem('motor-pub:lang', lang); }catch(e){} applyLang(); });
+
+/* ---------- Entorno: Claude (automático) o cualquier IA (copiar y pegar) ---------- */
+const capCache = {};
+function cap(name){ return capCache[name] ||= (window.claude && window.claude.use ? Promise.resolve().then(()=>window.claude.use(name)).catch(()=>null) : Promise.resolve(null)); }
+let autoAI = false;
+function renderMode(){
+  $('modeNote').textContent = autoAI
+    ? L('Modo Claude: genera directo en esta página.','Claude mode: generates right on this page.')
+    : L('Modo copiar y pegar: funciona con la IA que uses. Tus datos se guardan solo en este navegador, así que descarga un respaldo de vez en cuando.','Copy-and-paste mode: works with whichever AI you use. Your data is saved only in this browser, so download a backup now and then.');
+}
+
+/* ---------- Almacenamiento ---------- */
+const store = (()=>{
+  const LS = 'motor-pub:', CH = 60000, enc = k => String(k).replace(/[^A-Za-z0-9_\-]/g, c => '~'+c.charCodeAt(0).toString(16)+'~');
+  const lsGet = k => { try{ return localStorage.getItem(LS+k); }catch(e){ return null; } };
+  const lsSet = (k,v) => { try{ localStorage.setItem(LS+k, v); return true; }catch(e){ return false; } };
+  return {
+    async get(key){
+      const db = await cap('db'); let raw = null;
+      if(db){ try{
+        const col = db.collection('kv'), head = await col.doc(enc(key)).get();
+        if(head.exists){ raw = ''; for(let i=0;i<(head.data().n||0);i++){ const c = await col.doc(enc(key)+'.c'+i).get(); if(!c.exists) throw new Error('chunk'); raw += c.data().v; } }
+      }catch(e){ console.warn('db', e); raw = null; } }
+      if(raw === null) raw = lsGet(key);
+      try{ return raw === null ? null : JSON.parse(raw); }catch(e){ return null; }
+    },
+    async set(key, val){
+      const s = JSON.stringify(val), okLocal = lsSet(key, s), db = await cap('db');
+      if(db){ try{
+        const col = db.collection('kv'); let n = 0;
+        for(let i=0;i<s.length;i+=CH) await col.doc(enc(key)+'.c'+(n++)).set({v:s.slice(i,i+CH)});
+        await col.doc(enc(key)).set({n, t:Date.now()}); return true;
+      }catch(e){ console.warn('db', e); } }
+      return okLocal;
+    },
+    async del(key){
+      try{ localStorage.removeItem(LS+key); }catch(e){}
+      const db = await cap('db');
+      if(db){ try{ const col = db.collection('kv'), h = await col.doc(enc(key)).get(); if(h.exists){ for(let i=0;i<(h.data().n||0);i++) await col.doc(enc(key)+'.c'+i).delete(); await col.doc(enc(key)).delete(); } }catch(e){ console.warn('db', e); } }
+    }
+  };
+})();
+
+/* ---------- Ventanas ---------- */
+function dialog(msg, input){
+  return new Promise(res=>{
+    $('modalMsg').textContent = msg; $('modalInput').hidden = input === undefined; $('modalInput').value = input || ''; $('modal').hidden = false;
+    (input === undefined ? $('modalOk') : $('modalInput')).focus();
+    const done = v => { $('modal').hidden = true; $('modalOk').onclick = $('modalNo').onclick = $('modal').onkeydown = null; res(v); };
+    const ok = () => done(input === undefined ? true : ($('modalInput').value.trim() || null));
+    $('modalOk').onclick = ok; $('modalNo').onclick = () => done(input === undefined ? false : null);
+    $('modal').onkeydown = e => { if(e.key === 'Escape') done(input === undefined ? false : null); if(e.key === 'Enter' && e.target === $('modalInput')) ok(); };
+  });
+}
+async function copyText(text, btn){
+  let ok = true;
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; (btn.closest('.modal-box')||document.body).appendChild(ta); ta.select(); try{ ok = document.execCommand('copy'); }catch(e2){ ok = false; } ta.remove(); }
+  btn.textContent = ok ? L('Copiado ✓','Copied ✓') : L('Selecciona y copia','Select and copy');
+  setTimeout(()=>btn.textContent = btn.id === 'cpCopy' ? L('Copiar mensaje','Copy message') : L('Copiar','Copy'), 1400);
+}
+
+/* ---------- Llamada a la IA ---------- */
+function repairQuotes(s){
+  let r = '', inS = false;
+  for(let i=0;i<s.length;i++){ const c = s[i];
+    if(!inS){ if(c === '"') inS = true; r += c; continue; }
+    if(c === '\\'){ r += c + (s[++i] ?? ''); continue; }
+    if(c === '"'){ let j = i+1; while(j < s.length && /\s/.test(s[j])) j++; if(j >= s.length || ',}]:'.includes(s[j])){ inS = false; r += c; } else r += '\\"'; continue; }
+    r += c; }
+  return r;
+}
+function escapeBreaks(s){
+  let r = '', inS = false, e = false;
+  for(const c of s){ if(e){ r += c; e = false; continue; } if(c === '\\'){ r += c; e = true; continue; } if(c === '"') inS = !inS; if(inS && c === '\n'){ r += '\\n'; continue; } if(inS && c === '\r') continue; if(inS && c === '\t'){ r += '\\t'; continue; } r += c; }
+  return r;
+}
+function parseReply(text){
+  const a = text.indexOf('{'), b = text.lastIndexOf('}');
+  const t = a > -1 && b > a ? text.slice(a, b+1) : text;
+  for(const f of [x=>x, escapeBreaks, x=>escapeBreaks(repairQuotes(x))]){ try{ const v = JSON.parse(f(t)); if(v && typeof v === 'object') return v; }catch(e){} }
+  throw new Error('format');
+}
+const needKeys = (o, keys) => keys.every(k => o && o[k] !== undefined);
+const badReply = () => L('No pude leer la respuesta. Pídele a la IA que la repita completa y solo en JSON, y pégala de nuevo.','I couldn\'t read that reply. Ask the AI to repeat it in full, as JSON only, and paste it again.');
+function askByPaste(prompt, title, keys){
+  return new Promise((res, rej)=>{
+    $('cpTitle').textContent = title; $('cpPrompt').value = prompt; $('cpReply').value = ''; $('cpErr').textContent = ''; $('cp').hidden = false; $('cpCopy').focus();
+    const close = () => { $('cp').hidden = true; };
+    $('cpCopy').onclick = e => copyText(prompt, e.currentTarget);
+    $('cpSkip').onclick = () => { close(); rej(new Error('skip')); };
+    $('cpStop').onclick = () => { close(); rej(new Error('stop')); };
+    $('cp').onkeydown = e => { if(e.key === 'Escape') $('cpStop').onclick(); };
+    $('cpUse').onclick = () => { try{ const v = parseReply($('cpReply').value); if(!needKeys(v, keys)) throw 0; close(); res(v); }catch(e){ $('cpErr').textContent = badReply(); } };
+  });
+}
+async function askAI(prompt, title, keys, onWait){
+  const sample = await cap('sample');
+  if(!sample) return askByPaste(prompt, title, keys);
+  for(let n=1;;n++){
+    try{
+      const r = await sample(prompt, {cache:false});
+      if(r.truncated) throw new Error(L('La respuesta llegó cortada. Prueba con menos material de apoyo.','The reply was cut off. Try with less source material.'));
+      let v; try{ v = parseReply(r.text); }catch(e){} if(!needKeys(v, keys)) throw Object.assign(new Error(L('La respuesta llegó con un formato inesperado. Genera de nuevo.','The reply came in an unexpected format. Generate again.')), {code:'retry'});
+      return v;
+    }catch(e){
+      if(n < 3 && (e.code === 'rate_limited' || e.code === 'retry')){ onWait && onWait(); await new Promise(r=>setTimeout(r, 2500*n)); continue; }
+      if(e.code === 'rate_limited') throw new Error(L('Llegaste al límite de uso. Espera unos minutos.','You hit the usage limit. Wait a few minutes.'));
+      if(e.code === 'not_granted') throw new Error(L('Permite que la página use Claude para generar.','Allow the page to use Claude to generate.'));
+      throw e;
+    }
+  }
+}
+
+/* ---------- Marca ---------- */
+const VKEYS = ['marca','nicho','pilares','experiencia','si','no','ejemplos','cta'];
+let profiles = [], active = null, voice = {}, plan = [], progress = {}, history = [];
+const pk = k => active + '::' + k;
+const split = s => (s||'').split(',').map(x=>x.trim()).filter(Boolean);
+const readVoice = () => Object.fromEntries(VKEYS.map(k=>[k, $('v_'+k).value.trim()]));
+const fillVoice = () => VKEYS.forEach(k=>$('v_'+k).value = voice[k] || '');
+function fillPillars(extra){
+  const cur = extra || $('pilar').value, list = split(voice.pilares); if(cur && !list.includes(cur)) list.push(cur);
+  $('pilar').innerHTML = list.length ? list.map(p=>`<option>${esc(p)}</option>`).join('') : `<option value="">${esc(L('Agrega pilares en Mi marca','Add pillars in My Brand'))}</option>`;
+  if(cur) $('pilar').value = cur;
+}
+const brandReady = () => !!(voice.nicho && voice.si);
+async function saveVoice(){
+  voice = readVoice(); fillPillars();
+  const ok = await store.set(pk('voice'), voice);
+  $('voiceStatus').textContent = ok ? L('Guardado ✓','Saved ✓') : L('No se pudo guardar en este navegador.','Couldn\'t save in this browser.');
+  $('welcome').hidden = brandReady(); if(!$('planPilares').value) $('planPilares').value = voice.pilares; if(!$('planNicho').value) $('planNicho').value = voice.nicho;
+  setTimeout(()=>$('voiceStatus').textContent = '', 2500);
+}
+function voiceBlock(){
+  const v = voice, or = (x) => x || '(sin especificar)';
+  return `PERFIL DE LA MARCA (respétalo siempre):
+Marca: ${or(v.marca)}
+Nicho: ${or(v.nicho)}
+Pilares: ${or(v.pilares)}
+Experiencia real que puede respaldar lo que dice (no inventes ninguna otra): ${or(v.experiencia)}
+Tono que SÍ debe tener: ${or(v.si)}
+Tono que NUNCA debe tener: ${or(v.no)}${v.ejemplos ? `\nEjemplos reales de su voz (imita el ritmo y vocabulario, no los copies literalmente): ${v.ejemplos}` : ''}
+
+${PROMPTS._TELLS}
+
+${PROMPTS._SEO}
+
+EJEMPLOS ILUSTRATIVOS: usa situaciones variadas y cercanas a la audiencia de este nicho, nunca dos ejemplos seguidos del mismo tipo.
+
+CIERRE / CTA ESTÁNDAR (usa esto en cualquier sección que cierre con venta): ${v.cta || 'no hay una oferta definida. Cierra con una pregunta genuina o una invitación a seguir la cuenta, y no inventes productos ni servicios.'}
+Nunca inventes precios, plazos ni promesas.
+
+FORMATO: si necesitas citar una frase dentro de un campo de texto, usa comillas simples ('así'), para no romper el JSON.`;
+}
+const langRule = () => lang === 'en'
+  ? 'OUTPUT LANGUAGE: write every text value in natural English, even though these instructions are in Spanish. Keep the JSON keys exactly as given. Translate any fixed phrase quoted in the instructions (for example, "Link en mi perfil" becomes "Link in my bio" and "Preguntas frecuentes" becomes "Frequently asked questions"), and apply the writing-tic rules to their English equivalents.'
+  : 'IDIOMA DE SALIDA: español. Mantén las claves del JSON exactamente como están.';
+const fillPrompt = t => t.replaceAll('{NICHO}', voice.nicho || 'su tema').replaceAll('{MARCA}', voice.marca || 'la marca');
+
+/* ---------- Formatos: una sola tabla para pantalla y exportación ---------- */
+const HOOKS = ['opciones_hook','Opciones de hook / open loop','Hook / open loop options','opts'];
+const SCRIPT = [['guion_hook','Guion: hook','Script: hook'],['guion_lead','Guion: lead','Script: lead'],['guion_body1','Guion: punto 1','Script: point 1'],['guion_openloop1','Guion: open loop 1','Script: open loop 1'],['guion_body2','Guion: punto 2','Script: point 2'],['guion_openloop2','Guion: open loop 2','Script: open loop 2'],['guion_body3','Guion: punto 3','Script: point 3'],['guion_cta','Guion: CTA','Script: CTA']];
+const VIS = ['concepto_visual','Concepto visual','Visual concept'], OVER = ['texto_overlay','Texto en pantalla','On-screen text','list'], CAPT = ['caption','Caption','Caption','text',2200], HASH = ['hashtags','Hashtags','Hashtags','hash'], ALT = ['alt_texto','Alt texto (frases long-tail)','Alt text (long-tail phrases)','chips'];
+const FORMATS = [
+  {id:'YouTube', slot:'youtube', name:['YouTube largo','Long-form YouTube'], tab:'video', outs:[{el:'youtube', title:['YOUTUBE LARGO','LONG-FORM YOUTUBE'], f:[HOOKS,['hook_intro','Hook / intro (primeros 30 s)','Hook / intro (first 30 s)'],['puntos_clave','Puntos clave','Key points','list'],['mencion_regalo','Mención del regalo','Giveaway mention'],['cierre_venta','Cierre','Closing'],['idea_thumbnail','Idea de miniatura','Thumbnail idea'],['','Metadata para subir el video','Upload metadata','sec'],['titulo','Título','Title','text',100],['descripcion','Descripción','Description'],['etiquetas','Etiquetas','Tags','text',500]]}]},
+  {id:'Reels', slot:'reels', name:['Reels','Reels'], tab:'video', outs:[{el:'reels', title:['INSTAGRAM REELS','INSTAGRAM REELS'], f:[HOOKS,VIS,...SCRIPT,OVER,CAPT,ALT,HASH,['palabras_clave_seo','Palabras clave SEO/AEO/GEO','SEO/AEO/GEO keywords','chips']]}]},
+  {id:'TikTok', slot:'tiktok', name:['TikTok','TikTok'], tab:'video', outs:[{el:'tiktok', title:['TIKTOK','TIKTOK'], f:[HOOKS,VIS,...SCRIPT,OVER,CAPT,HASH]}]},
+  {id:'Recurso', slot:'recurso', name:['Flujo de recurso','Giveaway flow'], tab:'recurso', outs:[{el:'recurso', title:['FLUJO DE RECURSO','GIVEAWAY FLOW'], f:[['tipo_recurso','Tipo de recurso','Type of giveaway'],['palabra_clave','Palabra clave','Keyword'],['mensaje_comentario_publico','Mensaje público (lo que dices en el Reel)','Public message (what you say in the Reel)'],['primer_mensaje_dm','Primer mensaje directo','First direct message'],['recurso_contenido','Recurso desarrollado','The giveaway itself'],['mensaje_seguimiento','Mensaje de seguimiento','Follow-up message']]}]},
+  {id:'Compartibles', slot:'compartibles', name:['Estático y carrusel','Static and carousel'], tab:'compartibles', outs:[
+    {el:'estatico', root:'estatico', title:['POST ESTÁTICO','STATIC POST'], f:[['opciones_frase','Opciones de frase','Phrase options','opts'],['frase','Frase para la imagen','Phrase for the image'],CAPT,ALT,HASH]},
+    {el:'carrusel', root:'carrusel', title:['CARRUSEL','CAROUSEL'], f:[['opciones_portada','Opciones de portada','Cover options','opts'],['portada','Portada (slide 1)','Cover (slide 1)'],['slides','Slides siguientes','Next slides','list',0,2],CAPT,ALT,HASH]}]},
+  {id:'Blog', slot:'blog', name:['Blog','Blog'], tab:'blog', outs:[{el:'blog', title:['BLOG (WORDPRESS)','BLOG (WORDPRESS)'], f:[['titulo','Título (H1)','Title (H1)'],['cuerpo_markdown','Cuerpo del post (Markdown, listo para pegar en Gutenberg)','Post body (Markdown, ready to paste into Gutenberg)'],['frase_clave','Frase clave objetivo','Focus keyphrase'],['titulo_seo','Título SEO','SEO title','text',60],['slug','Slug','Slug'],['meta_descripcion','Meta descripción','Meta description','text',156],['extracto','Extracto','Excerpt'],['etiquetas','Etiquetas','Tags','chips'],['alt_texto_imagen','Alt texto de la imagen destacada','Featured image alt text']]}]}
+];
+const KEYS = {YouTube:['hook_intro','puntos_clave','titulo'],Reels:['guion_hook','caption'],TikTok:['guion_hook','caption'],Recurso:['palabra_clave','recurso_contenido'],Compartibles:['estatico','carrusel'],Blog:['titulo','cuerpo_markdown']};
+let last = {}, meta = {tema:'',pilar:'',dia:''};
+const arr = v => Array.isArray(v) ? v : v ? [v] : [];
+function asText(v, type, start=1){ if(type === 'list' || type === 'opts') return arr(v).map((x,i)=>`${i+start}. ${x}`).join('\n'); if(type === 'hash') return arr(v).map(h=>'#'+String(h).replace(/^#/,'')).join(' '); return Array.isArray(v) ? v.join(', ') : String(v ?? ''); }
+function copyButton(t){ const b = document.createElement('button'); b.className = 'btn ghost copy-btn'; b.textContent = L('Copiar','Copy'); b.onclick = ()=>copyText(t, b); return b; }
+function renderOut(o, data){
+  const box = $('out-'+o.el), d = data && (o.root ? data[o.root] : data); box.innerHTML = '';
+  if(!d){ box.innerHTML = `<p class="empty">${esc(L('Genera contenido para verlo aquí.','Generate content to see it here.'))}</p>`; return; }
+  for(const [k, es, en, type='text', max, start] of o.f){
+    if(type === 'sec'){ const p = document.createElement('p'); p.className = 'sechead'; p.textContent = L(es,en); box.appendChild(p); continue; }
+    const v = d[k]; if(v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)) continue;
+    const text = asText(v, type, start), w = document.createElement('div'); w.className = 'field-out';
+    const n = text.length, count = max ? ` <span class="${n > max ? 'over' : ''}">(${n}/${max})</span>` : '';
+    w.innerHTML = `<div class="flabel"><span>${esc(L(es,en))}${count}</span></div>`;
+    if(type === 'opts'){ const g = document.createElement('div'); g.className = 'hook-grid'; arr(v).forEach((x,i)=>{ const h = document.createElement('div'); h.className = 'hook'; h.innerHTML = `<span class="tag">${L('Opción','Option')} ${i+1}</span><p>${esc(x)}</p>`; h.appendChild(copyButton(String(x))); g.appendChild(h); }); w.appendChild(g); }
+    else { w.firstChild.appendChild(copyButton(text));
+      if(type === 'chips' || type === 'hash'){ const c = document.createElement('div'); c.className = 'chips'; c.innerHTML = arr(v).map(x=>`<span class="chip">${type === 'hash' ? '#' : ''}${esc(String(x).replace(/^#/,''))}</span>`).join(''); w.appendChild(c); }
+      else { const b = document.createElement('div'); b.className = 'fbody'; b.textContent = text; w.appendChild(b); } }
+    box.appendChild(w);
+  }
+}
+const renderAll = () => FORMATS.forEach(f=>f.outs.forEach(o=>renderOut(o, last[f.slot])));
+let checked = {YouTube:false, Reels:true, TikTok:true, Recurso:false, Compartibles:true, Blog:false};
+function renderChecks(){ $('checks').innerHTML = FORMATS.map(f=>`<label class="check-item"><input type="checkbox" value="${f.id}" ${checked[f.id]?'checked':''}> ${esc(L(...f.name))}</label>`).join(''); }
+$('checks').onchange = e => { checked[e.target.value] = e.target.checked; if(e.target.value === 'Recurso' && e.target.checked && !$('tieneRecurso').checked){ $('tieneRecurso').checked = true; $('recursoFields').hidden = false; } };
+$('tieneRecurso').onchange = e => { $('recursoFields').hidden = !e.target.checked; checked.Recurso = e.target.checked; renderChecks(); };
+
+/* ---------- Generar ---------- */
+const MAX_MAT = 30000;
+function materialBlock(){
+  const i = $('instruccion').value.trim(), t = $('materialTexto').value.trim(), l = $('materialLinks').value.trim(); if(!i && !t && !l) return '';
+  return '\n\nMATERIAL DE APOYO (tiene prioridad sobre tu conocimiento general. No inventes estudios, cifras ni fuentes):' + (i ? `\n\nINSTRUCCIÓN ESPECÍFICA (manda sobre las reglas de estilo): ${i}` : '') + (t ? `\n\nTEXTO DE REFERENCIA:\n"""\n${t.slice(0,MAX_MAT)}\n"""` : '') + (l ? `\n\nLINKS (son solo contexto: no inventes su contenido):\n${l}` : '');
+}
+function buildPrompt(f){
+  const recurso = $('tieneRecurso').checked, dia = $('dia').value.trim(), ctx = $('contexto').value.trim();
+  let u = `Tema: ${meta.tema}\nPilar: ${meta.pilar || '(sin pilar)'}` + (dia ? `\nDía de la serie: ${dia}` : '');
+  u += $('esRecap').checked ? '\nES DÍA DE RECAP: sí. Resume lo visto en la semana y cierra con UNA sola tarea concreta.' : '\nES DÍA DE RECAP: no. Enseña un concepto nuevo.';
+  if(['YouTube','Reels','Recurso'].includes(f.id)) u += recurso ? `\nTIENE RECURSO: sí. Tipo: ${$('tipoRegalo').value || '(elige el que mejor calce con el tema)'}. ${$('regaloDetalle').value.trim()}` : "\nTIENE RECURSO: no. NUNCA inventes un 'comenta X' ni menciones un recurso a regalar.";
+  if(ctx) u += `\nContexto adicional: ${ctx}`;
+  u += materialBlock();
+  if(f.id === 'TikTok'){ const r = last.reels; u += r ? '\n\nYa existe el guion del Reel de este tema. Es el mismo video: reutilízalo y adapta solo los hooks y el caption a TikTok.\n' + ['concepto_visual',...SCRIPT.map(s=>s[0]),'texto_overlay','palabras_clave_seo'].map(k=>`${k}: ${asText(r[k])}`).join('\n') : '\n\nNo hay un Reel generado. Escribe el guion completo, utilizable por sí solo.'; }
+  return voiceBlock() + '\n\n---\n\n' + fillPrompt(PROMPTS[f.id]) + '\n\n---\n\n' + u + '\n\n' + langRule();
+}
+const showTab = t => { document.querySelectorAll('.tab').forEach(x=>{ const on = x.dataset.tab === t; x.classList.toggle('active', on); x.setAttribute('aria-selected', on); }); document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active', x.id === 'panel-'+t)); };
+$('tabs').onclick = e => { if(e.target.dataset.tab) showTab(e.target.dataset.tab); };
+async function generate(){
+  const st = $('status'), tema = $('tema').value.trim(), run = FORMATS.filter(f=>checked[f.id]);
+  if(!brandReady()){ st.textContent = L('Primero completa Mi marca: al menos el nicho y el tono.','Fill in My Brand first: at least the niche and the tone.'); showTab('voice'); return; }
+  if(!tema){ st.textContent = L('Escribe un tema primero.','Write a topic first.'); $('tema').focus(); return; }
+  if(!run.length){ st.textContent = L('Marca al menos un formato.','Pick at least one format.'); return; }
+  if(tema !== meta.tema){ last = {}; renderAll(); }
+  meta = {tema, pilar:$('pilar').value, dia:$('dia').value.trim()};
+  $('generateBtn').disabled = true; const okList = [], failed = [], skipped = [];
+  for(const [i,f] of run.entries()){
+    const nm = L(...f.name), title = `${nm} (${i+1}/${run.length})`; st.textContent = L('Generando ','Generating ') + title + '...';
+    try{ last[f.slot] = await askAI(buildPrompt(f), title, KEYS[f.id], ()=>st.textContent = nm + L(': reintentando...',': retrying...')); f.outs.forEach(o=>renderOut(o, last[f.slot])); if(!okList.length) showTab(f.tab); okList.push(nm); }
+    catch(e){ if(e.message === 'stop') break; if(e.message === 'skip'){ skipped.push(nm); continue; } console.error(e); failed.push(`${nm}: ${e.message}`); }
+  }
+  $('generateBtn').disabled = false;
+  let msg = okList.length ? L('Listo: ','Done: ') + okList.join(', ') + '.' : L('No se generó nada.','Nothing was generated.');
+  if(skipped.length) msg += L(' Saltaste: ',' Skipped: ') + skipped.join(', ') + '.';
+  if(failed.length) msg += L(' Falló: ',' Failed: ') + failed.join(' ');
+  if(okList.length && !(await saveHistory())) msg += L(' No se pudo guardar en el historial: expórtalo para no perderlo.',' It couldn\'t be saved to history: export it so you don\'t lose it.');
+  st.textContent = msg;
+}
+$('generateBtn').onclick = generate;
+
+/* ---------- Archivos ---------- */
+async function saveFile(filename, data, mime){
+  const dl = await cap('downloads');
+  if(dl){ try{ await dl.save({filename, data}); return true; }catch(e){ if(e && e.code === 'cancelled') return false; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:mime})); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000); return true;
+}
+$('exportBtn').onclick = async ()=>{
+  if(!Object.keys(last).length){ $('status').textContent = L('Todavía no hay contenido para exportar.','There\'s no content to export yet.'); return; }
+  const bar = '='.repeat(40); let t = `${L('TEMA','TOPIC')}: ${meta.tema}\n${L('PILAR','PILLAR')}: ${meta.pilar}\n${meta.dia ? L('DÍA','DAY')+': '+meta.dia+'\n' : ''}\n`;
+  for(const f of FORMATS){ const data = last[f.slot]; if(!data) continue; for(const o of f.outs){ const d = o.root ? data[o.root] : data; if(!d) continue; t += `${bar}\n${L(...o.title)}\n${bar}\n\n`; for(const [k,es,en,type,,start] of o.f){ if(type === 'sec'){ t += `--- ${L(es,en)} ---\n\n`; continue; } const x = asText(d[k], type, start); if(x) t += `${L(es,en)}:\n${x}\n\n`; } } }
+  const slug = meta.tema.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60) || 'contenido';
+  saveFile((meta.dia ? `dia${meta.dia}-` : '') + slug + '.txt', t, 'text/plain');
+};
+$('materialTexto').oninput = ()=>{ const n = $('materialTexto').value.length; $('materialCount').textContent = n ? n.toLocaleString(lang) + L(' caracteres',' characters') + (n > MAX_MAT ? L(` (se usan los primeros ${MAX_MAT})`,` (the first ${MAX_MAT} are used)`) : '') : ''; };
+$('materialArchivo').onchange = async e => { for(const f of e.target.files) $('materialTexto').value += `\n\n[${f.name}]\n` + await f.text(); e.target.value = ''; $('materialTexto').oninput(); };
+
+/* ---------- Plan ---------- */
+$('generatePlanBtn').onclick = async ()=>{
+  const st = $('planStatus'), nicho = $('planNicho').value.trim(), dias = Math.min(90, Math.max(1, parseInt($('planDias').value,10) || 30)), pilares = $('planPilares').value.trim(), fuentes = $('planFuentes').value.trim(), instr = $('planInstrucciones').value.trim();
+  if(!nicho || !pilares){ st.textContent = L('Escribe el nicho y los pilares.','Write the niche and the pillars.'); return; }
+  if(plan.length && !(await dialog(L('Esto reemplaza el plan actual y lo que marcaste como grabado. ¿Continuar?','This replaces the current plan and what you ticked as recorded. Continue?')))) return;
+  $('generatePlanBtn').disabled = true; st.textContent = L('Creando el plan...','Creating the plan...');
+  const p = PROMPTS._PLAN.replaceAll('{DIAS}', dias) + `\n\n---\n\nNicho: ${nicho}\nPilares disponibles: ${pilares}\nCantidad de días: ${dias}\n\n` + (fuentes ? `Fuentes reales (priorízalas sobre el conocimiento genérico):\n${fuentes}` : 'No hay fuentes adicionales: usa buenas prácticas generales del nicho.') + (instr ? `\n\nINSTRUCCIONES DIRECTAS (son reglas, no sugerencias):\n${instr}` : '') + '\n\n' + langRule() + (lang === 'en' ? " Keep the prefix 'Recap: ' and the pillar names exactly as given." : '');
+  try{ const r = await askAI(p, L('Plan maestro','Master Plan'), ['plan']); plan = arr(r.plan).filter(x=>x && x.tema).map((x,i)=>({dia:x.dia || i+1, pilar:x.pilar || '', tema:x.tema})); progress = {};
+    await store.set(pk('plan'), plan); await store.set(pk('progress'), progress); await store.set(pk('plancfg'), {nicho,dias,pilares,fuentes,instr}); renderPlan(); $('planBox').open = false; st.textContent = L(`Listo: ${plan.length} días.`,`Done: ${plan.length} days.`); }
+  catch(e){ st.textContent = ['stop','skip'].includes(e.message) ? '' : e.message; }
+  $('generatePlanBtn').disabled = false;
+};
+function rowEl(html, btns){ const r = document.createElement('div'); r.className = 'plan-row'; r.innerHTML = html; btns.forEach(([t,fn])=>{ const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = t; b.onclick = fn; r.appendChild(b); }); return r; }
+function renderPlan(){
+  const el = $('planList'); el.innerHTML = '';
+  if(!plan.length){ el.innerHTML = `<p class="empty">${esc(L('Todavía no hay un plan. Completa los datos de arriba para crearlo.','No plan yet. Fill in the details above to create one.'))}</p>`; return; }
+  plan.forEach(p=>{ const r = rowEl(`<label class="plan-check"><input type="checkbox" ${progress[p.dia]?'checked':''}> ${L('Día','Day')} ${esc(p.dia)}</label><div class="plan-text"><span class="pillar-badge">${esc(p.pilar)}</span>${esc(p.tema)}</div>`, [[L('Usar este tema →','Use this topic →'), ()=>{ $('tema').value = p.tema; fillPillars(p.pilar); $('dia').value = p.dia; $('esRecap').checked = /recap/i.test(p.tema); scrollTo({top:$('tema').getBoundingClientRect().top + scrollY - 60, behavior:'smooth'}); }]]);
+    r.querySelector('input').onchange = e => { progress[p.dia] = e.target.checked; store.set(pk('progress'), progress); }; el.appendChild(r); });
+}
+const BANK = [['Confesión personal','Personal confession','Nadie me dijo esto sobre [tema] hasta que...','Nobody told me this about [topic] until...'],['Contraintuitivo','Counterintuitive','Todo el mundo te dice que hagas X para [tema]. Yo hago lo contrario.','Everyone tells you to do X for [topic]. I do the opposite.'],['Loop numérico','Numbered loop','Cometí 3 errores con [tema] y el segundo me costó [consecuencia].','I made 3 mistakes with [topic], and the second one cost me [consequence].'],['Pregunta directa','Direct question','¿Sabías que [dato sorprendente]?','Did you know [surprising fact]?'],['Historia abierta','Open story','La semana pasada casi [algo dramático] por [tema]. Te cuento qué pasó.','Last week I almost [something dramatic] because of [topic]. Here\'s what happened.'],['Comparación','Comparison','[A] vs. [B]: por qué elegí la que nadie recomienda.','[A] vs. [B]: why I picked the one nobody recommends.'],['Reto','Challenge','Te reto a hacer esto los próximos 7 días con [tema].','I dare you to do this for the next 7 days with [topic].'],['Autoridad y dato','Authority and data','Llevo años en esto y todavía me sorprende [dato].','I\'ve done this for years and [fact] still surprises me.']];
+const renderBank = () => $('baseBankList').innerHTML = BANK.map(b=>`<li><strong>${esc(L(b[0],b[1]))}:</strong> ${esc(L(b[2],b[3]))}</li>`).join('');
+
+/* ---------- Historial ---------- */
+async function saveHistory(){
+  const id = meta.dia + '|' + meta.tema; history = history.filter(h=>h.id !== id); history.unshift({id, ...meta, t:Date.now(), data:{...last}}); history = history.slice(0,20); renderHistory(); return store.set(pk('history'), history);
+}
+function renderHistory(){
+  const el = $('historialList'); el.innerHTML = '';
+  if(!history.length){ el.innerHTML = `<p class="empty">${esc(L('Todavía no hay nada guardado.','Nothing saved yet.'))}</p>`; return; }
+  history.forEach(h=>el.appendChild(rowEl(`<span class="plan-check">${h.dia ? L('Día','Day')+' '+esc(h.dia) : new Date(h.t).toLocaleDateString(lang)}</span><div class="plan-text"><span class="pillar-badge">${esc(h.pilar)}</span>${esc(h.tema)}</div>`, [
+    [L('Abrir →','Open →'), ()=>{ meta = {tema:h.tema,pilar:h.pilar,dia:h.dia}; last = {...h.data}; $('tema').value = h.tema; $('dia').value = h.dia; fillPillars(h.pilar); renderAll(); showTab((FORMATS.find(f=>last[f.slot])||FORMATS[0]).tab); }],
+    [L('Eliminar','Delete'), async ()=>{ if(await dialog(L('¿Eliminar esto del historial?','Delete this from history?'))){ history = history.filter(x=>x.id !== h.id); renderHistory(); store.set(pk('history'), history); } }]])));
+}
+
+/* ---------- Perfiles y respaldo ---------- */
+const SUB = ['voice','plan','progress','plancfg','history'];
+function renderProfiles(){ $('profileSelect').innerHTML = profiles.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''); $('profileSelect').value = active; }
+async function openProfile(id){
+  active = id; await store.set('active', id); renderProfiles();
+  voice = await store.get(pk('voice')) || {}; plan = arr(await store.get(pk('plan'))); progress = await store.get(pk('progress')) || {}; history = arr(await store.get(pk('history')));
+  const c = await store.get(pk('plancfg')) || {}; $('planNicho').value = c.nicho || voice.nicho || ''; $('planDias').value = c.dias || 30; $('planPilares').value = c.pilares || voice.pilares || ''; $('planFuentes').value = c.fuentes || ''; $('planInstrucciones').value = c.instr || '';
+  last = {}; meta = {tema:'',pilar:'',dia:''}; ['tema','dia','contexto','instruccion','materialTexto','materialLinks','regaloDetalle'].forEach(k=>$(k).value = ''); $('pilar').innerHTML = ''; $('esRecap').checked = false; $('status').textContent = ''; $('materialCount').textContent = '';
+  fillVoice(); fillPillars(); $('welcome').hidden = brandReady(); $('planBox').open = !plan.length; renderAll(); renderPlan(); renderHistory();
+}
+async function addProfile(name, data){ const id = 'p' + Date.now() + Math.floor(Math.random()*1000); profiles.push({id, name}); await store.set('profiles', profiles); for(const k of SUB) if(data && data[k]) await store.set(id+'::'+k, data[k]); await openProfile(id); }
+$('profileSelect').onchange = e => openProfile(e.target.value);
+$('newProfileBtn').onclick = async ()=>{ const n = await dialog(L('Nombre del nuevo perfil:','Name of the new profile:'), ''); if(n){ await addProfile(n); showTab('voice'); } };
+$('renameProfileBtn').onclick = async ()=>{ const p = profiles.find(x=>x.id === active), n = await dialog(L('Nuevo nombre:','New name:'), p.name); if(n){ p.name = n; await store.set('profiles', profiles); renderProfiles(); } };
+$('deleteProfileBtn').onclick = async ()=>{
+  if(profiles.length < 2){ await dialog(L('Es tu único perfil. Crea otro antes de eliminarlo.','This is your only profile. Create another one before deleting it.')); return; }
+  const p = profiles.find(x=>x.id === active); if(!(await dialog(L(`¿Eliminar "${p.name}" con su voz, plan e historial? No se puede deshacer.`,`Delete "${p.name}" with its voice, plan and history? This can't be undone.`)))) return;
+  for(const k of SUB) await store.del(pk(k)); profiles = profiles.filter(x=>x.id !== active); await store.set('profiles', profiles); openProfile(profiles[0].id);
+};
+$('saveVoiceBtn').onclick = saveVoice;
+$('goBrand').onclick = ()=>{ showTab('voice'); $('v_marca').scrollIntoView({block:'center'}); $('v_marca').focus(); };
+$('loadExample').onclick = async ()=>{ const x = EXAMPLE[lang]; await addProfile(x.name, x.data); const h = history[0]; if(h){ meta = {tema:h.tema,pilar:h.pilar,dia:h.dia}; last = {...h.data}; $('tema').value = h.tema; $('dia').value = h.dia; fillPillars(h.pilar); renderAll(); showTab('video'); } };
+$('backupBtn').onclick = async ()=>{ const out = {app:'motor-de-contenido', version:1, profiles:[]}; for(const p of profiles){ const d = {}; for(const k of SUB) d[k] = await store.get(p.id+'::'+k); out.profiles.push({name:p.name, data:d}); } saveFile('motor-respaldo-' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify(out, null, 1), 'application/json'); };
+$('restoreBtn').onclick = ()=>$('restoreFile').click();
+$('restoreFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return; try{ const j = JSON.parse(await f.text()); if(j.app !== 'motor-de-contenido' || !Array.isArray(j.profiles) || !j.profiles.length) throw 0; for(const p of j.profiles) await addProfile(String(p.name), p.data); $('backupStatus').textContent = L(`Cargué ${j.profiles.length} perfil(es) sin borrar los que tenías.`,`Loaded ${j.profiles.length} profile(s) without deleting yours.`); }catch(err){ $('backupStatus').textContent = L('Ese archivo no es un respaldo del Motor.','That file isn\'t a Content Engine backup.'); } };
+
+(async ()=>{
+  autoAI = !!(await cap('sample'));
+  profiles = arr(await store.get('profiles')); active = await store.get('active');
+  if(!profiles.length){ profiles = [{id:'p'+Date.now(), name:L('Mi marca','My brand')}]; await store.set('profiles', profiles); }
+  await openProfile(profiles.some(p=>p.id === active) ? active : profiles[0].id);
+  applyLang(); showTab(brandReady() ? 'plan' : 'voice');
+})();
+</script>
+</body>
+</html>
